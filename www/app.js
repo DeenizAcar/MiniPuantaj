@@ -90,6 +90,16 @@
     $('txtAciklama').value = taslakAciklama;
   }
 
+  // Ekrandaki seçimleri ve açıklamayı günlük kayda anında yazar (gönderim durumu değişmez)
+  function taslakKaydet() {
+    var durumlar = {};
+    Object.keys(gunluk.durumlar || {}).forEach(function (id) { durumlar[id] = gunluk.durumlar[id]; });
+    Object.keys(taslak).forEach(function (id) { durumlar[id] = taslak[id]; });
+    gunluk.durumlar = durumlar;
+    gunluk.aciklama = taslakAciklama;
+    yaz(K_GUNLUK, gunluk);
+  }
+
   function gunKontrol() {
     if (gunAnahtar() !== aktifGun) { gunuYukle(); renderMain(); }
   }
@@ -128,6 +138,7 @@
       sel.addEventListener('change', function () {
         taslak[p.id] = sel.value; dot.className = 'dot ' + RENK[sel.value];
         sel.classList.toggle('secilmedi', sel.value === SECINIZ);
+        taslakKaydet();
       });
       tb.appendChild(tr);
     });
@@ -430,7 +441,7 @@
   /* ---------- Ana ekran düğmeleri ---------- */
   $('btnArsiv').addEventListener('click', function () { ekranGoster('scrArsiv'); });
   $('btnGonder').addEventListener('click', gonder);
-  $('txtAciklama').addEventListener('input', function () { taslakAciklama = $('txtAciklama').value; });
+  $('txtAciklama').addEventListener('input', function () { taslakAciklama = $('txtAciklama').value; taslakKaydet(); });
 
   /* ---------- Android geri tuşu / çıkış onayı ---------- */
   var App = plug('App');
